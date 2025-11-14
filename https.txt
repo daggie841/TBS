@@ -1,0 +1,132 @@
+<?php
+include '../config.php';
+
+// Check login
+if (!isset($_SESSION['member_no'])) {
+  header("Location: login.php");
+  exit();
+}
+
+$member_no = $_SESSION['member_no'];
+
+// Fetch member details
+$stmt = $conn->prepare("SELECT first_name, second_name, last_name, photo FROM members WHERE member_no = ?");
+$stmt->bind_param("s", $member_no);
+$stmt->execute();
+$member = $stmt->get_result()->fetch_assoc();
+
+$name = $member ? $member['first_name'] : 'Member';
+$photo = !empty($member['photo']) ? "../photo/" . htmlspecialchars($member['photo']) : "../photo/default.png";
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Sidebar</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <script defer>
+    function toggleDropdown(id) {
+      document.querySelectorAll('[id$="-dropdown"]').forEach(el => {
+        if (el.id !== id) el.classList.add('hidden');
+      });
+      document.getElementById(id).classList.toggle('hidden');
+    }
+    function toggleSidebar() {
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('backdrop');
+      sidebar.classList.toggle('-translate-x-full');
+      backdrop.classList.toggle('hidden');
+    }
+  </script>
+</head>
+<body class="flex bg-gray-100">
+
+<!-- Mobile Header -->
+<header class="md:hidden flex items-center justify-between text-green-700 w-full h-16 px-4">
+  <button onclick="toggleSidebar()" class="text-green-700 focus:outline-none">
+    <span class="material-icons text-3xl">menu</span>
+  </button>
+</header>
+
+<!-- Backdrop for mobile -->
+<div id="backdrop" class="fixed inset-0 bg-black bg-opacity-50 hidden z-10 md:hidden" onclick="toggleSidebar()"></div>
+
+<!-- Sidebar -->
+<aside id="sidebar" 
+  class="fixed top-0 left-0 w-1/2 md:w-64 bg-yellow-800 text-white h-full md:h-screen flex flex-col shadow-lg 
+         transform -translate-x-full md:translate-x-0 transition-transform duration-300 z-20">
+
+  <!-- Sidebar Header -->
+  <div class="flex flex-col items-center justify-center p-6 border-b border-green-600">
+    <img src="<?= $photo ?>" alt="Profile Photo" class="w-20 h-20 rounded-full object-cover border-2 border-white shadow-md mb-2">
+    <h2 class="text-lg font-semibold text-white">Welcome, <?= htmlspecialchars($name) ?>!</h2>
+  </div>
+
+  <!-- Sidebar Navigation -->
+  <nav class="flex-1 p-4 space-y-2 overflow-y-auto">
+    <a href="user_dashboard.php" onclick="toggleSidebar()" class="flex items-center px-4 py-2 rounded hover:text-yellow-300">
+      <span class="material-icons mr-3">dashboard</span> Dashboard
+    </a>
+
+    <!-- Contributions Dropdown -->
+    <div>
+      <button onclick="toggleDropdown('contributions-dropdown')" class="flex justify-between items-center w-full px-4 py-2 rounded hover:text-yellow-300">
+        <span class="flex items-center"><span class="material-icons mr-3">payment</span> Contributions</span>
+        <span class="material-icons">expand_more</span>
+      </button>
+      <div id="contributions-dropdown" class="hidden pl-12 mt-1 space-y-1">
+        <a href="add_contribution.php" class="block px-4 py-2 hover:text-yellow-300">Add Contribution</a>
+        <a href="list_contribution.php" class="block px-4 py-2 hover:text-yellow-300">Contributions</a>
+        <a href="report_contributions.php" class="block px-4 py-2 hover:text-yellow-300">Report</a>
+      </div>
+    </div>
+
+    <!-- Loans Dropdown -->
+    <div>
+      <button onclick="toggleDropdown('loans-dropdown')" class="flex justify-between items-center w-full px-4 py-2 rounded hover:text-yellow-300">
+        <span class="flex items-center"><span class="material-icons mr-3">account_balance</span> Loans</span>
+        <span class="material-icons">expand_more</span>
+      </button>
+      <div id="loans-dropdown" class="hidden pl-12 mt-1 space-y-1">
+        <a href="loan.php" class="block px-4 py-2 hover:text-yellow-300">Request</a>
+        <a href="loan_status.php" class="block px-4 py-2 hover:text-yellow-300">Loan Status</a>
+        <a href="loan_report.php" class="block px-4 py-2 hover:text-yellow-300">Loans Report</a>
+      </div>
+    </div>
+
+    <!-- Fines Dropdown -->
+    <div>
+      <button onclick="toggleDropdown('fees-dropdown')" class="flex justify-between items-center w-full px-4 py-2 rounded hover:text-yellow-300">
+        <span class="flex items-center"><span class="material-icons mr-3">paid</span> Fines</span>
+        <span class="material-icons">expand_more</span>
+      </button>
+      <div id="fees-dropdown" class="hidden pl-12 mt-1 space-y-1">
+        <a href="#" class="block px-4 py-2 hover:text-yellow-300">Pay</a>
+        <a href="fine_report.php" class="block px-4 py-2 hover:text-yellow-300">Fine Report</a>
+      </div>
+    </div>
+
+    <a href="profile.php" class="flex items-center px-4 py-2 rounded hover:text-yellow-300">
+      <span class="material-icons mr-3">account_circle</span> Profile
+    </a>
+    <a href="settings.php" class="flex items-center px-4 py-2 rounded hover:text-yellow-300">
+      <span class="material-icons mr-3">settings</span> Settings
+    </a>
+  </nav>
+
+  <!-- Logout -->
+  <div class="p-4 border-t border-green-600 mt-auto">
+    <a href="logout.php" class="flex items-center justify-center px-4 py-2 rounded font-semibold hover:text-yellow-300">
+      <span class="material-icons mr-2">logout</span> Logout
+    </a>
+  </div>
+</aside>
+
+<!-- Main Content -->
+<main class="flex-1 p-4 md:ml-64">
+  <!-- your page content here -->
+</main>
+</body>
+</html>
