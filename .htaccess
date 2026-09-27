@@ -1,0 +1,26 @@
+# Pretty URLs - hide the .php extension
+# Enabled: mod_rewrite is loaded and AllowOverride All is set for /xampp/htdocs
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Required on XAMPP/Windows: without it the per-directory prefix is built
+    # from the filesystem path (C:/xampp/htdocs/TBS/...) and every rewrite 301s
+    # to a broken URL. Update this if the folder is ever served under another prefix.
+    RewriteBase /TBS/
+
+    # Keep the directory index out of this rule, otherwise /TBS/ -> index.php -> /TBS loops
+    RewriteRule ^index\.php$ - [L]
+
+    # Canonical form: /user/login.php -> /user/login  (301 = cached by the browser)
+    # Swap [R=301,L] for [R=302,L] while you are still developing.
+    # THE_REQUEST only matches real client requests, so the internal rewrite
+    # below cannot bounce off this rule and loop.
+    RewriteCond %{THE_REQUEST} \s/+(.+?)\.php[\s?] [NC]
+    RewriteRule ^(.+)\.php$ $1 [R=301,L]
+
+    # Extensionless -> serve the matching .php file (internal, URL stays clean)
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_URI} !\.[A-Za-z0-9]{2,5}$
+    RewriteRule ^(.+)$ $1.php [L]
+</IfModule>

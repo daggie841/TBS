@@ -9,8 +9,8 @@ error_reporting(E_ALL);
 ini_set('display_errors', 1);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $member_no = trim($_POST['member_no']);
-    $password  = trim($_POST['password']);
+    $member_no = trim($_POST['member_no'] ?? '');
+    $password  = trim($_POST['password'] ?? '');
 
     // --- Prepared Statement ---
     $stmt = $conn->prepare("SELECT id, member_no, password FROM members WHERE member_no = ?");
